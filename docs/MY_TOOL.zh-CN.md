@@ -23,7 +23,9 @@ tools:
     allow_set: false   # 默认：false（只读）
 ```
 
-若允许智能体修改自己的配置（例如换模型、调参），将 `tools.my.allow_set` 设为 `true`。
+在 `~/.nanobot/config.json` 中字段为 **camelCase**（例如 `allowSet`、`enable`），与 Pydantic 别名一致。
+
+若允许智能体修改自己的配置（例如换模型、调参），将 `tools.my.allowSet` 设为 `true`（YAML 示例里对应 `allow_set`）。
 
 旧版 `tools.myEnabled` / `tools.mySet` 在加载时会自动迁移，并在下次 `nanobot onboard` 刷新配置时原地写回新键名。
 

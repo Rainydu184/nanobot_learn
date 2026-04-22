@@ -2,6 +2,28 @@
 
 默认路径：`~/.nanobot/config.json`。也可用环境变量或 CLI 指定其他路径（多实例场景）。
 
+> [!NOTE]
+> 若配置文件早于当前 schema，可在不覆盖已有值的前提下补齐缺省字段：运行 `nanobot onboard`，在询问是否覆盖配置时选 **N**，nanobot 会合并缺失的默认项并保留你当前的设置。
+
+更偏「教程与示例」的逐项说明（厂商折叠块、OAuth、本地模型、联网、MCP、安全、自动压缩等）见英文主文档 [configuration.md](./configuration.md)。
+
+## 在 JSON 中用环境变量填密钥
+
+不必把密钥明文写进 `config.json`，可使用 `${VAR_NAME}`，在进程启动时从环境变量解析，例如：
+
+```json
+{
+  "channels": {
+    "telegram": { "token": "${TELEGRAM_TOKEN}" }
+  },
+  "providers": {
+    "groq": { "apiKey": "${GROQ_API_KEY}" }
+  }
+}
+```
+
+**systemd** 部署时可在 unit 里用 `EnvironmentFile=` 指向仅部署用户可读的环境文件（参见 [configuration.md](./configuration.md) 中的示例）。
+
 ## 键名与格式
 
 - 配置文件中的字段在代码里使用 **camelCase**（如 `maxTokens`、`apiKey`），与 Pydantic 的 `alias_generator` 一致；部分键也接受 **snake_case**（如 `model_override` 与 `modelOverride` 等价，见各字段说明）。
@@ -64,7 +86,7 @@
 | `annotateLineAges` | 布尔，默认 `true`              | 是否在 Phase 1 提示里对 `MEMORY.md` 行做 git-blame 式年龄标注；若某模型对后缀敏感可改为 `false`。               |
 
 
-更完整的记忆与 Dream 行为说明见 [MEMORY.md](./MEMORY.md)。
+更完整的记忆与 Dream 行为说明见 [memory.md](./memory.md)（中文版：[MEMORY.zh-CN.md](./MEMORY.zh-CN.md)）。
 
 ---
 
@@ -78,7 +100,8 @@
 | `sendProgress`          | `true`       | 是否向通道流式推送 Agent 生成中的文本进度。                  |
 | `sendToolHints`         | `false`      | 是否流式推送「即将执行某工具」类提示（如 `read_file("…")`）。    |
 | `sendMaxRetries`        | `3`（范围 0～10） | 出站消息发送失败时的最大重试次数（含首次尝试）。                   |
-| `transcriptionProvider` | `"groq"`     | 语音转文字后端：`groq` 或 `openai`（需对应 API Key 配置）。 |
+| `transcriptionProvider` | `"groq"`     | 语音转文字后端：`groq`（默认，免费档）或 `openai`；API Key 从对应厂商配置自动解析。 |
+| `transcriptionLanguage` | `null`       | 可选的 ISO-639-1 语言提示（如 `"en"`、`"ja"`），用于提高转写准确度。 |
 
 
 ### 各通道子块（如 `telegram`、`feishu`、`discord`…）
@@ -175,7 +198,7 @@
 | ------------------- | ------------------------------------------------------------- |
 | `enable`            | 是否启用联网工具（`web_search` / `web_fetch` 等）。                       |
 | `proxy`             | HTTP/SOCKS5 代理 URL，供联网请求使用。                                   |
-| `search.provider`   | 搜索后端：`duckduckgo`、`brave`、`tavily`、`searxng`、`jina`、`kagi` 等。 |
+| `search.provider`   | 搜索后端：`duckduckgo`（默认）、`brave`、`tavily`、`jina`、`kagi`、`searxng` 等（与 [configuration.md](./configuration.md) 中表格一致）。 |
 | `search.apiKey`     | 需要 Key 的搜索后端（如 Brave、Tavily、Kagi）时使用。                         |
 | `search.baseUrl`    | 如 SearXNG 实例根 URL。                                            |
 | `search.maxResults` | 返回条数上限。                                                       |

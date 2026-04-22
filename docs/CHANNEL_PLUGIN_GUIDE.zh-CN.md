@@ -2,6 +2,8 @@
 
 用三步写出自定义 nanobot 通道：**子类**、**打包**、**安装**。
 
+英文原文与更新节奏以 [channel-plugin-guide.md](./channel-plugin-guide.md) 为准；本页为对照翻译。
+
 > **说明：** 建议在 **nanobot 源码 clone** 环境下开发（`pip install -e .`）而不是只装 PyPI 发行版，以便始终能用到最新的基类与 API。
 
 ## 工作原理
@@ -347,7 +349,7 @@ class WebhookChannel(BaseChannel):
 
 | 方法 / 属性 | 说明 |
 |-------------------|-------------|
-| `async send_delta(...)` | 覆盖以处理分片。默认无操作。 |
+| `async send_delta(chat_id, delta, metadata?)` | 覆盖以处理流式分片。默认无操作。 |
 | `supports_streaming` | 配置为 `streaming: true` 且子类实现 `send_delta` 时为 `True`。 |
 
 ## 配置

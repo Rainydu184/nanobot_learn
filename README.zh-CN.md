@@ -1,6 +1,98 @@
 # nanobot 中文学习指南（详细版）
 
-> 本文面向**理解架构、阅读源码与本地开发**，系统说明各模块职责、典型用法与实现逻辑。各聊天平台的 JSON 配置、Docker、多实例等「运维向」细节仍以根目录 [README.md](./README.md) 与官方文档为准：<https://nanobot.wiki/docs/0.1.5/getting-started/nanobot-overview>。
+> 本文面向**理解架构、阅读源码与本地开发**，系统说明各模块职责、典型用法与实现逻辑。各聊天平台的 JSON 配置、Docker、多实例等「运维向」细节仍以根目录 [README.md](./README.md) 与官方文档为准：<https://nanobot.wiki/docs/latest/getting-started/nanobot-overview>。仓库内文档索引见 [docs/README.md](./docs/README.md)。**`config.json` 字段级中文说明**见 [docs/CONFIG.zh-CN.md](./docs/CONFIG.zh-CN.md)（与 [docs/configuration.md](./docs/configuration.md) 互补）。**第一次读仓库请先跟：** [docs/LEARNING_PATH.zh-CN.md](./docs/LEARNING_PATH.zh-CN.md)。
+
+---
+
+## 0. 与英文 README 对齐的速览
+
+下列内容与根目录 [README.md](./README.md) 保持一致，便于拉取最新代码后快速对照。
+
+### 近期动态（节选）
+
+- **2026-04-21** 发布 **v0.1.5.post2**：Windows 与 Python 3.14 支持、Office 文档读取、OpenAI 兼容 API 的 SSE 流式、会话 / 记忆 / 通道侧可靠性增强等（完整条目见英文 README 的 News）。
+- 更早的发布说明与路线图同样以英文 README 为准。
+
+### 核心特点
+
+- **极轻量**：核心循环小而可读，仍能稳定长期运行。
+- **适合学习**：代码刻意保持简单，便于阅读、修改与扩展。
+- **实用**：通道、API、记忆、MCP、部署路径已内置。
+- **可折腾**：从本仓库 `docs/` 即可深入，而不依赖单一巨型文档站。
+
+### 安装
+
+> [!IMPORTANT]
+> 想要**最新功能与实验特性**，请优先**源码安装**；想要**更稳定的日常体验**，请用 PyPI 或 `uv` 安装发行版（与根目录 README 说明一致）。
+
+**源码安装**
+
+```bash
+git clone https://github.com/HKUDS/nanobot.git
+cd nanobot
+pip install -e .
+```
+
+**使用 uv**
+
+```bash
+uv tool install nanobot-ai
+```
+
+**PyPI**
+
+```bash
+pip install nanobot-ai
+```
+
+### 快速开始
+
+**1. 初始化**
+
+```bash
+nanobot onboard
+```
+
+**2. 配置**（`~/.nanobot/config.json`）
+
+在现有配置上**合并**下面两段（勿整文件覆盖）。示例 API Key（全球用户常用 [OpenRouter](https://openrouter.ai/keys)）：
+
+```json
+{
+  "providers": {
+    "openrouter": {
+      "apiKey": "sk-or-v1-xxx"
+    }
+  }
+}
+```
+
+默认模型（可显式指定 `provider`，否则自动识别）：
+
+```json
+{
+  "agents": {
+    "defaults": {
+      "provider": "openrouter",
+      "model": "anthropic/claude-opus-4-6"
+    }
+  }
+}
+```
+
+**3. 对话**
+
+```bash
+nanobot agent
+```
+
+- 更多厂商、联网、MCP、安全选项：[docs/configuration.md](./docs/configuration.md) · 中文字段表：[docs/CONFIG.zh-CN.md](./docs/CONFIG.zh-CN.md)
+- 接入 Telegram、Discord、微信、飞书等：[docs/chat-apps.md](./docs/chat-apps.md)
+- Docker 与 Linux 服务：[docs/deployment.md](./docs/deployment.md)
+
+### WebUI（开发）
+
+WebUI 需在**源码目录**下构建，与正式发行包尚未捆绑；步骤见 [webui/README.md](./webui/README.md)。启用通道示例：`{ "channels": { "websocket": { "enabled": true } } }`，然后 `nanobot gateway`，再在 `webui/` 下 `bun install` 与 `bun run dev`。
 
 ---
 
@@ -152,7 +244,7 @@ flowchart LR
 **功能**：把各 IM 的协议差异封进 `BaseChannel` 子类：连接、收消息、发消息、可选 `login()`（如扫码）。
 
 - **`base.py`**：抽象 `start` / `stop` / `send`；可选语音转文字 `transcribe_audio`（Groq/OpenAI Whisper）。
-- **具体文件**：如 `telegram.py`、`feishu.py`、`discord.py`、`websocket.py` 等；**插件**机制见 `channels/registry.py` 与 [docs/CHANNEL_PLUGIN_GUIDE.md](./docs/CHANNEL_PLUGIN_GUIDE.md)。
+- **具体文件**：如 `telegram.py`、`feishu.py`、`discord.py`、`websocket.py` 等；**插件**机制见 `channels/registry.py` 与 [docs/channel-plugin-guide.md](./docs/channel-plugin-guide.md)（中文版：[CHANNEL_PLUGIN_GUIDE.zh-CN.md](./docs/CHANNEL_PLUGIN_GUIDE.zh-CN.md)）。
 
 **使用方式**：在 `config.json` 的 `channels` 下启用对应块，运行 `nanobot gateway`；部分通道需 `nanobot channels login <name>`。
 
@@ -207,7 +299,7 @@ flowchart LR
 **功能**：
 
 - **MemoryStore**：`memory/MEMORY.md`、`history.jsonl`、游标文件、与 `SOUL.md`/`USER.md` 的 Git 跟踪（`GitStore`）等纯文件层；含从旧 `HISTORY.md` 迁移的逻辑。
-- **Consolidator / Dream**：把历史会话**压缩**进记忆或结构化产物（模板见 `templates/agent/dream_phase*.md`），减轻上下文窗口压力；细节见 [docs/MEMORY.md](./docs/MEMORY.md)。
+- **Consolidator / Dream**：把历史会话**压缩**进记忆或结构化产物（模板见 `templates/agent/dream_phase*.md`），减轻上下文窗口压力；细节见 [docs/memory.md](./docs/memory.md)（中文版：[MEMORY.zh-CN.md](./docs/MEMORY.zh-CN.md)）。
 
 **使用方式**：在 workspace 中维护 `memory/MEMORY.md`；Agent 通过上下文自动读到；高级行为由配置开关控制（见英文 README 与 schema）。
 
@@ -345,10 +437,10 @@ uv run pytest
 | 目标 | 主要改动位置 |
 |------|----------------|
 | 新 LLM 厂商 / 网关 | `providers/registry.py` 的 `ProviderSpec` + `providers/*.py` 实现 + `config/schema.py` |
-| 新聊天通道 | 继承 `channels/base.py` + 注册 + 文档；参考 [docs/CHANNEL_PLUGIN_GUIDE.md](./docs/CHANNEL_PLUGIN_GUIDE.md) |
+| 新聊天通道 | 继承 `channels/base.py` + 注册 + 文档；参考 [docs/channel-plugin-guide.md](./docs/channel-plugin-guide.md) |
 | 新工具 | `agent/tools/` 新类 + 在 `AgentLoop` 中 `register` |
 | 调整系统提示结构 | `templates/agent/` 与 `context.py` |
-| 记忆行为 | `memory.py` + [docs/MEMORY.md](./docs/MEMORY.md) |
+| 记忆行为 | `memory.py` + [docs/memory.md](./docs/memory.md) |
 
 ---
 
@@ -368,10 +460,15 @@ uv run pytest
 
 ## 9. 延伸阅读
 
-- [README.md](./README.md) — 完整功能列表与配置示例  
-- [docs/CONFIG.zh-CN.md](./docs/CONFIG.zh-CN.md) — **`config.json` 各参数说明（中文）**  
-- [docs/MEMORY.md](./docs/MEMORY.md)、[docs/PYTHON_SDK.md](./docs/PYTHON_SDK.md)、[docs/WEBSOCKET.md](./docs/WEBSOCKET.md)  
-- [CONTRIBUTING.md](./CONTRIBUTING.md) — 分支策略与贡献流程  
-- [COMMUNICATION.md](./COMMUNICATION.md) — 社区联系方式  
+- [docs/LEARNING_PATH.zh-CN.md](./docs/LEARNING_PATH.zh-CN.md) — **新手学习路线（文档 + 源码顺序）**  
+- [README.md](./README.md) — 英文主 README（功能列表与 News）  
+- [docs/README.zh-CN.md](./docs/README.zh-CN.md) — **文档索引（中文）**  
+- [docs/MODULES.zh-CN.md](./docs/MODULES.zh-CN.md) — **主要模块实现逻辑（中文总览）**  
+- [docs/configuration.zh-CN.md](./docs/configuration.zh-CN.md) — 配置教程全文翻译 · [docs/CONFIG.zh-CN.md](./docs/CONFIG.zh-CN.md) — `config.json` 字段速查  
+- 快速开始：[docs/quick-start.zh-CN.md](./docs/quick-start.zh-CN.md) · 聊天应用：[docs/chat-apps.zh-CN.md](./docs/chat-apps.zh-CN.md) · 部署：[docs/deployment.zh-CN.md](./docs/deployment.zh-CN.md) · 多实例：[docs/multiple-instances.zh-CN.md](./docs/multiple-instances.zh-CN.md)  
+- OpenAI 兼容 API：[docs/openai-api.zh-CN.md](./docs/openai-api.zh-CN.md) · CLI：[docs/cli-reference.zh-CN.md](./docs/cli-reference.zh-CN.md) · 斜杠命令：[docs/chat-commands.zh-CN.md](./docs/chat-commands.zh-CN.md) · 智能体社交网络：[docs/agent-social-network.zh-CN.md](./docs/agent-social-network.zh-CN.md)  
+- 记忆：[docs/memory.zh-CN.md](./docs/memory.zh-CN.md) · Python SDK：[docs/python-sdk.zh-CN.md](./docs/python-sdk.zh-CN.md) · WebSocket：[docs/websocket.zh-CN.md](./docs/websocket.zh-CN.md) · My 工具：[docs/my-tool.zh-CN.md](./docs/my-tool.zh-CN.md) · 通道插件：[docs/channel-plugin-guide.zh-CN.md](./docs/channel-plugin-guide.zh-CN.md)  
+- [CONTRIBUTING.zh-CN.md](./CONTRIBUTING.zh-CN.md) · [SECURITY.zh-CN.md](./SECURITY.zh-CN.md) · [COMMUNICATION.zh-CN.md](./COMMUNICATION.zh-CN.md)  
+- [webui/README.zh-CN.md](./webui/README.zh-CN.md) — WebUI 开发与构建  
 
 架构示意图：`nanobot_arch.png`（仓库根目录）。

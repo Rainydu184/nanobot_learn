@@ -1,6 +1,6 @@
 # nanobot 中的记忆
 
-> **说明：** 该设计在最新源码中仍属实验，计划在 `v0.1.5` 中正式发布。
+英文原文与更新节奏以 [memory.md](./memory.md) 为准；本页为对照翻译。
 
 nanobot 的记忆建立在一个简单信念上：记忆要「鲜活」，但不能「混乱」。
 
@@ -47,7 +47,7 @@ nanobot 不把记忆当成一个巨型文件。
 
 ### 阶段二：Dream
 
-`Dream` 是更慢、更审慎的一层。默认由 cron 按计划运行，也可以手动触发。
+`Dream` 是更慢、更审慎的一层。默认按配置的时间间隔（`agents.defaults.dream.intervalH` 等）定期运行，也可以手动触发。
 
 Dream 会读取：
 
@@ -178,7 +178,7 @@ Dream 在 `agents.defaults.dream` 下配置：
 - 老源码里可能还有 `dream.cron`，仍会被识别，但新配置应使用 `intervalH`。
 - 老源码里可能还有 `dream.model`，仍会被识别，但新配置应使用 `modelOverride`。
 
-## 日常含义
+## 实践与日常
 
 对日常使用来说，这意味着：
 

@@ -4,6 +4,8 @@ For the latest documentation, visit [nanobot.wiki](https://nanobot.wiki/docs/lat
 
 The pages in this directory track the current repository and may move faster than the published website.
 
+**Simplified Chinese index:** [README.zh-CN.md](./README.zh-CN.md) · **Learning path (中文):** [LEARNING_PATH.zh-CN.md](./LEARNING_PATH.zh-CN.md) · **Module implementation (中文):** [MODULES.zh-CN.md](./MODULES.zh-CN.md)
+
 ## Core Docs
 
 Start here for setup, everyday usage, and deployment.
